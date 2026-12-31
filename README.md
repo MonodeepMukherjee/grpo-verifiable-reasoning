@@ -33,3 +33,9 @@ pip install -r requirements.txt
 python train.py
 python eval.py
 ```
+
+## Ablation Study: KL Regularization (`beta=0.04` vs. `beta=0.0`)
+
+Removing the reverse-KL penalty (`beta=0.0`) removes the trust-region anchor to the reference policy, leading to policy drift and KL divergence growth compared to stabilized GRPO (`beta=0.04`).
+
+![KL Ablation Comparison](kl_ablation_comparison.png)
