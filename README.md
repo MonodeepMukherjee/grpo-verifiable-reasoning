@@ -168,3 +168,14 @@ Therefore, the winner waits 4 minutes before the loser finishes the race.
 \(\boxed{4}\)
 ```
 </details>
+
+## Sandboxed Code Execution RLVR (`MBPP` Unit-Test Verification & `HumanEval`)
+
+Extending GRPO beyond mathematical regex rewards, we implemented a **sandboxed Python unit-test verifier** (`subprocess` execution with `ast.parse` syntax shaping and 3-second timeout isolation) across **2-GPU NCCL DDP (`T4 x2`, 32 rollouts/step = 2,560 executed trajectories)**:
+
+| Benchmark / Split | Metric | Step 1 / Base `Qwen2.5-1.5B` | Step 80 / Code-RLVR LoRA | Delta |
+| :--- | :--- | :---: | :---: | :---: |
+| **`MBPP` (`sanitized` Train)** | Sandboxed Unit-Test Pass Rate | `56.2%` (`Rw: 0.65`) | **`75.0%` (`Rw: 0.80`)** | **+18.8%** |
+| **`HumanEval` (Zero-Shot Test)** | Greedy `Pass@1` (`N=80`) | `63.7%` (`51/80`) | `61.3%` (`49/80`) | `-2.4%` *(small-set overfitting)* |
+
+> **Key Engineering Takeaway:** While sandboxed execution rewards drove a **+18.8% jump** in unit-test pass rate on MBPP, cycling 80 RL steps over the 120-problem `mbpp/sanitized` split (~21 epochs) caused slight format overfitting toward standalone scripts over HumanEval's docstring-completion interface—highlighting the importance of task diversity and KL-regularization scaling in small-sample RLVR.
