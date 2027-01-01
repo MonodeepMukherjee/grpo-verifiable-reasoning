@@ -76,3 +76,14 @@ Evaluating the GSM8K-trained GRPO LoRA adapter zero-shot on 100 held-out **ARC-C
 | :--- | :--- | :---: | :---: |
 | **Base `Qwen2.5-1.5B-Instruct`** | `ARC-Challenge` (Test) | `26.0%` (26/100) | — |
 | **GRPO Math-Trained LoRA** | `ARC-Challenge` (Test) | **`28.0%` (28/100)** | **+2.0%** |
+
+## Multi-GPU DDP & Dr. GRPO Loss Normalization Ablation (`T4 x2`, 32 Rollouts/Step)
+
+To eliminate length bias in standard GRPO (`1 / |o_i|`, which disproportionately penalizes concise negative-advantage completions), we implemented **Dr. GRPO** fixed-constant loss normalization (`1 / L_max`) using **2-GPU NCCL Distributed Data Parallelism** (`32` rollouts/step across dual NVIDIA T4s with micro-batched gradient accumulation):
+
+| Variant | Normalization | Step 15 Reward | Step 35 Reward | Final Step 40 Reward | Final Avg Words |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Standard GRPO** | `1 / \|o_i\|` | — | `0.91` | `0.80` | `100.4` |
+| **Dr. GRPO (Unbiased)** | `1 / L_max` | **`1.25`** | **`1.09`** | **`0.91`** | **`112.9`** |
+
+![Dr. GRPO Length-Bias Ablation](dr_grpo_ablation.png)
