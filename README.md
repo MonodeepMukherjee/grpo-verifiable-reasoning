@@ -39,3 +39,18 @@ python eval.py
 Removing the reverse-KL penalty (`beta=0.0`) removes the trust-region anchor to the reference policy, leading to policy drift and KL divergence growth compared to stabilized GRPO (`beta=0.04`).
 
 ![KL Ablation Comparison](kl_ablation_comparison.png)
+
+## Scaling Up: `Qwen2.5-1.5B-Instruct` on Full GSM8K (`T4 x2`, 300 Steps)
+
+Trained across the 7,473-problem GSM8K training split on dual T4 GPUs (`T4 x2`) with `G=4` rollouts, KV-cached generation, and FP32-clamped reverse-KL regularization.
+
+| Model | Evaluation Metric | Accuracy (100 Held-Out Problems) | Gain vs. Base |
+| :--- | :--- | :---: | :---: |
+| **Base `Qwen2.5-1.5B-Instruct`** | Greedy Pass@1 | `59.0%` (59/100) | — |
+| **GRPO `Qwen2.5-1.5B-Instruct`** | Greedy Pass@1 | **`71.0%` (71/100)** | **+12.0%** |
+| **GRPO `Qwen2.5-1.5B-Instruct`** | **Maj@8 (Test-Time Compute)** | **`80.0%` (80/100)** | **+21.0%** |
+
+### Scale-Emergent `<think>` Discovery
+Unlike `Qwen2.5-0.5B-Instruct` (which remained stuck at `0.0%` XML format compliance without an SFT cold-start), `Qwen2.5-1.5B-Instruct` possessed enough instruction-following capacity to spontaneously explore `<think>...</think>` formatting during pure RL—pushing mean batch rewards into the `1.25–1.38` range (out of `1.50` max) while compressing verbose reasoning chains (`~159` words down to `~85–97` words).
+
+![Qwen2.5-1.5B GRPO Training Curves](grpo_1_5b_training_curves.png)
